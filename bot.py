@@ -5,7 +5,7 @@ import asyncio
 import aiohttp
 
 from game import get_game
-from songs import Song, PLAYLISTS
+from songs import get_search_query, get_all_playlists, get_random_song_from_playlist
 
 # --- Voice dependency check ---
 try:
@@ -25,9 +25,9 @@ def _ffmpeg_on_path() -> bool:
 # from songs import playlist_80s, playlist_rock
 
 
-async def search_deezer(song: Song) -> str | None:
+async def search_deezer(song: dict) -> str | None:
     """Sucht einen Song auf Deezer und gibt die Preview-URL zurück."""
-    query = song.get_search_query()
+    query = get_search_query(song)
     async with aiohttp.ClientSession() as session:
         async with session.get(f"https://api.deezer.com/search?q={query}") as resp:
             data = await resp.json()
@@ -60,8 +60,8 @@ class HitplayerBot(commands.Bot):
             results = game.end_round()
             
             msg = f"🎉 **Auflösung!**\n\n"
-            msg += f"🎵 **{song.title}** von **{song.artist}**\n"
-            msg += f"📅 Jahr: **{song.year}** | 🎸 Genre: **{song.genre}**\n\n"
+            msg += f"🎵 **{song['title']}** von **{song['artist']}**\n"
+            msg += f"📅 Jahr: **{song['year']}** | 🎸 Genre: **{song['genre']}**\n\n"
             msg += f"❓ Gesucht war **{category_name}**: **{correct_answer}**\n\n"
             
             if results:
@@ -159,21 +159,21 @@ class HitplayerBot(commands.Bot):
                 return await interaction.followup.send("Du musst in einem Voice-Channel sein!", ephemeral=True)
             
             # Playlist finden
-            if not PLAYLISTS:
+            playlists = get_all_playlists()
+            if not playlists:
                 return await interaction.followup.send(
                     "❌ Keine Playlists verfügbar!\n"
-                    "Füge Playlists zur PLAYLISTS-Liste in songs.py hinzu.",
+                    "Füge Playlists zur Datenbank hinzu.",
                     ephemeral=True
                 )
             
-            selected_playlist = None
-            for playlist in PLAYLISTS:
-                # TODO: playlist.name verwenden wenn Playlist-Klasse implementiert ist
-                if hasattr(playlist, 'name') and playlist.name == playlist_name:
-                    selected_playlist = playlist
+            selected_playlist_id = None
+            for playlist in playlists:
+                if playlist['name'] == playlist_name:
+                    selected_playlist_id = playlist['id']
                     break
             
-            if not selected_playlist:
+            if not selected_playlist_id:
                 return await interaction.followup.send(
                     f"❌ Playlist '{playlist_name}' nicht gefunden!",
                     ephemeral=True
@@ -181,7 +181,7 @@ class HitplayerBot(commands.Bot):
             
             # Spiel mit Playlist starten
             game = get_game(interaction.channel_id)
-            game.start_game(playlist=selected_playlist)
+            game.start_game(playlist=selected_playlist_id)
             game.add_player(interaction.user.id, interaction.user.display_name)
             
             # Voice verbinden
@@ -202,16 +202,15 @@ class HitplayerBot(commands.Bot):
             interaction: discord.Interaction,
             current: str,
         ) -> list[discord.app_commands.Choice[str]]:
-            if not PLAYLISTS:
+            playlists = get_all_playlists()
+            if not playlists:
                 return []
             
             choices = []
-            for playlist in PLAYLISTS:
-                # TODO: playlist.name verwenden wenn Playlist-Klasse implementiert ist
-                if hasattr(playlist, 'name'):
-                    name = playlist.name
-                    if current.lower() in name.lower():
-                        choices.append(discord.app_commands.Choice(name=name, value=name))
+            for playlist in playlists:
+                name = playlist['name']
+                if current.lower() in name.lower():
+                    choices.append(discord.app_commands.Choice(name=name, value=name))
             
             return choices[:25]  # Discord erlaubt max 25 Choices
 

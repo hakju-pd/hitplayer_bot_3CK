@@ -1,5 +1,5 @@
 import random
-from songs import SONGS
+from songs import SONGS, get_random_song_from_playlist
 
 
 class hitplayerGame:
@@ -41,9 +41,7 @@ class hitplayerGame:
         """Startet eine neue Runde mit einem zufälligen Song und Kategorie."""
         # Playlist oder SONGS verwenden
         if self.playlist:
-            # TODO: Playlist.get_random_song() verwenden wenn implementiert
-            # song = self.playlist.get_random_song()
-            raise ValueError("Playlist-Klasse ist noch nicht implementiert!")
+            self.current_song = get_random_song_from_playlist(self.playlist)
         else:
             if not SONGS:
                 raise ValueError("Keine Songs verfügbar! Füge Songs zur SONGS-Liste hinzu.")
@@ -140,7 +138,7 @@ class hitplayerGame:
         """Gibt die richtige Antwort für die aktuelle Kategorie zurück."""
         if not self.current_song or not self.current_category:
             return ""
-        return str(getattr(self.current_song, self.current_category))
+        return str(self.current_song[self.current_category])
 
 
 # Speichert alle aktiven Spiele pro Channel

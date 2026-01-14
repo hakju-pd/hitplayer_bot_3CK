@@ -260,6 +260,9 @@ def get_playlist_length(playlist_id: int, db_path: Path = DB_PATH) -> int:
 # Songs werden aus JSON geladen
 SONGS = []  # Wird beim Programmstart mit load_songs_from_json() gefüllt
 
+# Playlists (Liste von Playlist-IDs)
+PLAYLISTS = []  # Wird mit Playlist-IDs gefüllt
+
 # Datenbank initialisieren beim ersten Start
 # init_database()
 
@@ -272,10 +275,12 @@ SONGS = []  # Wird beim Programmstart mit load_songs_from_json() gefüllt
 # add_song_to_playlist(playlist_80s_id, create_song("Take On Me", "a-ha", 1985, "Pop"))
 # add_song_to_playlist(playlist_80s_id, create_song("Sweet Dreams", "Eurythmics", 1983, "Pop"))
 # add_song_to_playlist(playlist_80s_id, create_song("Billie Jean", "Michael Jackson", 1983, "Pop"))
+# PLAYLISTS.append(playlist_80s_id)
 # 
 # playlist_rock_id = create_playlist("Rock Classics")
 # add_song_to_playlist(playlist_rock_id, create_song("Bohemian Rhapsody", "Queen", 1975, "Rock"))
 # add_song_to_playlist(playlist_rock_id, create_song("Stairway to Heaven", "Led Zeppelin", 1971, "Rock"))
+# PLAYLISTS.append(playlist_rock_id)
 #
 # Beispiel: Playlists anzeigen
 # playlists = get_all_playlists()
